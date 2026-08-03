@@ -2,6 +2,7 @@ package io.hexlet;
 
 import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.sql.Statement;
 
 public class Application {
     public static void main(String[] args) throws SQLException {
@@ -13,20 +14,22 @@ public class Application {
                 statement1.execute(sql1);
             }
 
-            var sql2 = "INSERT INTO users (username, phone) VALUES ('tommy', '123456789')";
-            try (var statement2 = conn.createStatement()) {
-                statement2.executeUpdate(sql2);
-            }
+            var dao = new UserDAO(conn);
 
 
-            var sql3 = "SELECT * FROM users";
-            try (var statement3 = conn.createStatement()) {
-                var resultSet = statement3.executeQuery(sql3);
-                while (resultSet.next()) {
-                    System.out.println(resultSet.getString("username"));
-                    System.out.println(resultSet.getString("phone"));
-                }
-            }
+            var user1 = new User("Alex", "888888888");
+            var user2 = new User("Bob", "7777777777");
+
+            dao.save(user1);
+            dao.save(user2);
+
+            System.out.println(dao.find(user1.getId()).get());
+            System.out.println(dao.find(user2.getId()).get());
+
+            dao.delete(user1.getId());
+
+            System.out.println(dao.find(user2.getId()).get());
+
         }
     }
 }
